@@ -1,59 +1,179 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FlipPlay
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+FlipPlay merupakan aplikasi katalog media hiburan yang menyediakan informasi anime, manga, dan drama. Aplikasi ini memiliki fitur autentikasi pengguna, koleksi pribadi, serta Creator Studio untuk mengelola konten media.
 
-## About Laravel
+## Teknologi
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel 12
+- PHP
+- SQLite
+- Laravel Sanctum
+- JavaScript
+- Axios
+- Tailwind CSS
+- Vite
+- Postman
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Autentikasi
+- Registrasi akun.
+- Login dan logout.
+- Autentikasi menggunakan Laravel Sanctum.
+- Menampilkan informasi pengguna yang sedang login.
 
-## Learning Laravel
+### Katalog Media
+- Menampilkan seluruh media.
+- Melihat detail media.
+- Menampilkan judul, jenis, sinopsis, tahun rilis, dan gambar cover.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Creator Studio
+- Menambahkan media.
+- Mengunggah gambar cover.
+- Mengubah data media.
+- Menghapus media.
+- Akses khusus untuk pengguna dengan role `creator`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Koleksi Pengguna
+- Menambahkan media ke koleksi pribadi.
+- Menghapus media dari koleksi pribadi.
 
-## Laravel Sponsors
+## Persyaratan
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Pastikan perangkat sudah memiliki:
+- PHP
+- Composer
+- Node.js dan npm
+- SQLite
+- Git (jika menggunakan repository)
 
-### Premium Partners
+## Instalasi
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 1. Clone Repository
 
-## Contributing
+```bash
+git clone URL_REPOSITORY
+cd flipplay-api
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 2. Install Dependensi
 
-## Code of Conduct
+```bash
+composer install
+npm install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Konfigurasi Environment
 
-## Security Vulnerabilities
+Salin file `.env.example` menjadi `.env`:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+copy .env.example .env
+```
 
-## License
+Buat application key:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan key:generate
+```
+
+### 4. Siapkan Database
+
+Pastikan konfigurasi database pada `.env` menggunakan SQLite.
+
+```env
+DB_CONNECTION=sqlite
+```
+
+Pastikan file database SQLite tersedia pada:
+
+`database/database.sqlite`
+
+Jika belum tersedia, buat file kosong dengan nama `database.sqlite` di folder `database`.
+
+Jalankan migrasi:
+
+```bash
+php artisan migrate
+```
+
+### 5. Siapkan Penyimpanan Gambar
+
+```bash
+php artisan storage:link
+```
+
+### 6. Jalankan Aplikasi
+
+Jalankan server Laravel:
+
+```bash
+php artisan serve
+```
+
+Buka terminal baru dan jalankan Vite:
+
+```bash
+npm run dev
+```
+
+Buka aplikasi melalui:
+
+`http://127.0.0.1:8000`
+
+Pada Windows PowerShell, gunakan `npm.cmd install` dan `npm.cmd run dev` jika perintah npm biasa terhalang kebijakan eksekusi.
+
+## Role Pengguna
+
+| Role | Hak Akses |
+|---|---|
+| User | Melihat katalog, mengelola koleksi pribadi, dan menggunakan fitur akun. |
+| Creator | Seluruh akses User serta mengelola konten melalui Creator Studio. |
+
+### Akun Creator Demonstrasi Lokal
+
+| Keterangan | Data |
+|---|---|
+| Email | creator@flipplay.com |
+| Password | creator123 |
+| Role | creator |
+
+Pengguna biasa dapat membuat akun melalui halaman registrasi.
+
+## Dokumentasi API
+
+Dokumentasi endpoint API tersedia di:
+
+`docs/API.md`
+
+Postman Collection tersedia di:
+
+`postman/FlipPlay.postman_collection.json`
+
+Base URL API lokal:
+
+`http://127.0.0.1:8000/api`
+
+## Autentikasi API
+
+FlipPlay menggunakan Laravel Sanctum dengan Bearer Token.
+
+Endpoint yang membutuhkan autentikasi harus menyertakan header:
+
+```http
+Accept: application/json
+Authorization: Bearer TOKEN_ANDA
+```
+
+Token diperoleh setelah pengguna berhasil login.
+
+## Catatan
+
+- Katalog media dapat diakses tanpa login.
+- Pengelolaan media hanya dapat dilakukan oleh Creator yang sudah login.
+- Gambar cover dapat diunggah menggunakan `multipart/form-data`.
+- File `.env` tidak boleh diunggah ke repository publik karena berisi konfigurasi aplikasi.
+
+## Pengembang
+
+FlipPlay dikembangkan sebagai proyek praktikum Pemrograman Web.

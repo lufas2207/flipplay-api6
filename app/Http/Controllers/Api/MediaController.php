@@ -9,6 +9,7 @@ use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
@@ -20,12 +21,24 @@ class MediaController extends Controller
         return MediaResource::collection($media);
     }
 
-    // Menambahkan media baru
-    public function store(StoreMediaRequest $request): MediaResource
+    // Menambahkan media baru beserta gambar cover
+    public function store(StoreMediaRequest $request): JsonResponse
     {
-        $media = Media::create($request->validated());
+        $data = $request->validated();
 
-        return new MediaResource($media);
+        unset($data['image']);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('media', 'public');
+
+            $data['image_url'] = asset('storage/' . $path);
+        }
+
+        $media = Media::create($data);
+
+        return (new MediaResource($media))
+            ->response()
+            ->setStatusCode(201);
     }
 
     // Menampilkan detail media berdasarkan ID
@@ -36,14 +49,27 @@ class MediaController extends Controller
         return new MediaResource($media);
     }
 
-    // Memperbarui data media
+    // Memperbarui data media dan gambar cover
     public function update(
         UpdateMediaRequest $request,
         string $id
     ): MediaResource {
         $media = Media::findOrFail($id);
 
-        $media->update($request->validated());
+        $data = $request->validated();
+
+        unset($data['image']);
+
+        if ($request->hasFile('image')) {
+            // Hapus gambar lama jika tersimpan di server lokal
+            $this->deleteStoredImage($media->image_url);
+
+            $path = $request->file('image')->store('media', 'public');
+
+            $data['image_url'] = asset('storage/' . $path);
+        }
+
+        $media->update($data);
 
         $media->load('users');
 
@@ -55,11 +81,32 @@ class MediaController extends Controller
     {
         $media = Media::findOrFail($id);
 
+        // Hapus gambar cover dari penyimpanan lokal
+        $this->deleteStoredImage($media->image_url);
+
         $media->delete();
 
         return response()->json([
             'success' => true,
             'message' => 'Media berhasil dihapus'
         ], 200);
+    }
+
+    // Menghapus file gambar lokal
+    private function deleteStoredImage(?string $imageUrl): void
+    {
+        if (!$imageUrl) {
+            return;
+        }
+
+        $path = parse_url($imageUrl, PHP_URL_PATH);
+
+        if (!$path || !str_starts_with($path, '/storage/media/')) {
+            return;
+        }
+
+        $filePath = substr($path, strlen('/storage/'));
+
+        Storage::disk('public')->delete($filePath);
     }
 }

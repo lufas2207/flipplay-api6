@@ -8,25 +8,34 @@ use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CollectionController;
 
-// CRUD Media
-Route::apiResource('media', MediaController::class);
-
-// Register dan Login (tanpa login terlebih dahulu)
+// Register dan Login
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// Endpoint yang membutuhkan autentikasi
+// Media yang bisa dilihat semua pengguna
+Route::get('/media', [MediaController::class, 'index']);
+Route::get('/media/{medium}', [MediaController::class, 'show']);
+
+// Fitur yang membutuhkan login
 Route::middleware('auth:sanctum')->group(function () {
 
     // Logout
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Custom Action Collection
+    // Informasi pengguna
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
+
+    // Koleksi pengguna
     Route::post('/collections', [CollectionController::class, 'store']);
     Route::delete('/collections/{media}', [CollectionController::class, 'destroy']);
 
-    // Mendapatkan informasi user yang sedang login
-    Route::get('/user', function (Request $request) {
-        return $request->user();
+    // Khusus Creator
+    Route::middleware('creator')->group(function () {
+        Route::post('/media', [MediaController::class, 'store']);
+        Route::put('/media/{medium}', [MediaController::class, 'update']);
+        Route::patch('/media/{medium}', [MediaController::class, 'update']);
+        Route::delete('/media/{medium}', [MediaController::class, 'destroy']);
     });
 });
